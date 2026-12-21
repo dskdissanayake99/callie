@@ -19,7 +19,7 @@ export default function AgentCard({
   const progressPct = Math.min(100, Math.round((agent.callCount / TARGET_CALL_COUNT) * 100));
 
   const classes = ['agent-card'];
-  if (variant === 'top10') classes.push('agent-card--top10');
+  classes.push(variant === 'top10' ? 'agent-card--top10' : 'agent-card--field');
   if (agent.rank <= 3) classes.push('agent-card--top3');
   if (agent.targetMet) classes.push('agent-card--target-met');
   if (agent.statusMeta.isDimmed) classes.push('agent-card--dimmed');

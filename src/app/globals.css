@@ -939,9 +939,9 @@ body {
 .field-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(10, minmax(0, 1fr));
-  gap: 7px 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(20, minmax(0, 1fr));
+  gap: 4px 10px;
   min-height: 0;
 }
 
@@ -952,6 +952,52 @@ body {
   grid-template-rows: repeat(10, minmax(0, 1fr));
   gap: 7px;
   min-height: 0;
+}
+
+/* Compact single-row horizontal card for 2x20 Live Field (#11-#50) */
+.agent-card--field {
+  padding: 3px 10px 5px;
+  gap: 8px;
+  border-radius: 8px;
+}
+
+.agent-card--field .agent-card__main {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.agent-card--field .agent-card__top {
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+}
+
+.agent-card--field .agent-name {
+  font-size: 0.84rem;
+}
+
+.agent-card--field .agent-card__bottom {
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.agent-card--field .call-badge {
+  flex-direction: row;
+  gap: 5px;
+  min-width: 74px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+.agent-card--field .call-badge__count {
+  font-size: 0.96rem;
+}
+
+.agent-card--field .call-badge__label {
+  font-size: 0.54rem;
 }
 
 .agent-card--top10 {
@@ -969,7 +1015,7 @@ body {
   color: var(--brand-electric);
 }
 
-@media (min-width: 1280px) and (min-height: 760px) {
+@media (min-width: 1280px) and (min-height: 900px) {
   html,
   body {
     height: 100%;
@@ -992,16 +1038,20 @@ body {
     gap: 10px;
   }
   .board-panel { padding: 6px 8px 8px; }
-  .agent-card { padding: 5px 8px 7px; gap: 6px; }
+  .agent-card--top10 { padding: 5px 10px 7px; gap: 6px; }
+  .agent-card--field { min-height: 36px; }
+  .agent-card--field .agent-id { display: none; }
   .agent-name { font-size: 0.8rem; }
-  .call-badge { min-width: 54px; height: 38px; }
-  .call-badge__count { font-size: 1.06rem; }
+  .agent-card--top10 .call-badge { min-width: 54px; height: 38px; }
+  .agent-card--top10 .call-badge__count { font-size: 1.06rem; }
 }
 
-@media (max-height: 759px) {
-  .field-grid,
+@media (max-height: 899px) and (min-width: 1280px) {
+  .field-grid {
+    grid-template-rows: repeat(20, minmax(36px, auto));
+  }
   .top10-list {
-    grid-template-rows: repeat(10, minmax(64px, auto));
+    grid-template-rows: repeat(10, minmax(68px, auto));
   }
 }
 
@@ -1022,15 +1072,17 @@ body {
     gap: 10px;
   }
   .field-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
-    gap: 10px;
+    gap: 8px;
   }
-  .agent-card { min-height: 70px; }
+  .agent-card--field { min-height: 44px; }
+  .agent-card--top10 { min-height: 70px; }
 }
 
 @media (max-width: 960px) {
-  .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-grid { grid-template-columns: 1fr; }
+  .agent-card--field .agent-id { display: inline; }
   .legend-bar { flex-direction: column; align-items: flex-start; padding: 10px 14px; }
 }
 
@@ -1045,6 +1097,17 @@ body {
   .kpi-card__value { font-size: 1.4rem; }
   .top10-list,
   .field-grid { grid-template-columns: 1fr; gap: 8px; }
+  .agent-card--field .agent-card__main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  .agent-card--field .call-badge {
+    flex-direction: column;
+    min-width: 60px;
+    height: 42px;
+    gap: 0;
+  }
   .legend-items { gap: 10px 14px; }
 }
 
