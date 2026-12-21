@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RankedAgent } from '@/lib/types';
 import AgentCard from './AgentCard';
 
 const FLIP_DURATION_MS = 720;
 const FLIP_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const FIELD_PAGE_SIZE = 20;
+const AUTO_SLIDE_INTERVAL_MS = 8000;
 
 interface LeaderboardGridProps {
   agents: RankedAgent[];
@@ -16,9 +18,31 @@ export default function LeaderboardGrid({ agents, tickSeq }: LeaderboardGridProp
   const containerRef = useRef<HTMLElement | null>(null);
   const cardRefs = useRef<Map<string, HTMLElement>>(new Map());
   const prevRectsRef = useRef<Map<string, DOMRect>>(new Map());
+  const prevPageRef = useRef<number>(0);
+
+  const [pageIndex, setPageIndex] = useState(0);
+  const [autoSlide, setAutoSlide] = useState(true);
 
   const topTenAgents = agents.slice(0, 10);
-  const fieldAgents = agents.slice(10);
+  const allFieldAgents = agents.slice(10);
+  const totalPages = Math.max(1, Math.ceil(allFieldAgents.length / FIELD_PAGE_SIZE));
+  const safePageIndex = pageIndex % totalPages;
+
+  const pageStart = safePageIndex * FIELD_PAGE_SIZE;
+  const visibleFieldAgents = allFieldAgents.slice(pageStart, pageStart + FIELD_PAGE_SIZE);
+  const rangeStartRank = 11 + pageStart;
+  const rangeEndRank = rangeStartRank + Math.max(0, visibleFieldAgents.length - 1);
+
+  // Auto-slide between Live Field pages while keeping Top 10 pinned on the right
+  useEffect(() => {
+    if (!autoSlide || totalPages <= 1) return;
+
+    const timer = window.setInterval(() => {
+      setPageIndex((prev) => (prev + 1) % totalPages);
+    }, AUTO_SLIDE_INTERVAL_MS);
+
+    return () => window.clearInterval(timer);
+  }, [autoSlide, totalPages, pageIndex]);
 
   const setCardRef = useCallback(
     (agentId: string) => (el: HTMLElement | null) => {
@@ -51,12 +75,18 @@ export default function LeaderboardGrid({ agents, tickSeq }: LeaderboardGridProp
     const container = containerRef.current;
     if (!container) return;
 
+    const pageChanged = prevPageRef.current !== safePageIndex;
+    prevPageRef.current = safePageIndex;
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const prevRects = prevRectsRef.current;
     const nextRects = new Map<string, DOMRect>();
     const movedCards: HTMLElement[] = [];
 
-    for (const agent of agents) {
+    const visibleAgents = [...topTenAgents, ...visibleFieldAgents];
+    const topTenIds = new Set(topTenAgents.map((a) => a.agentId));
+
+    for (const agent of visibleAgents) {
       const card = cardRefs.current.get(agent.agentId);
       if (!card || !card.isConnected) continue;
 
@@ -65,6 +95,8 @@ export default function LeaderboardGrid({ agents, tickSeq }: LeaderboardGridProp
       nextRects.set(agent.agentId, nextRect);
 
       if (prefersReducedMotion) continue;
+      // On page flip, let the CSS slide transition handle the Live Field cleanly
+      if (pageChanged && !topTenIds.has(agent.agentId)) continue;
 
       const prevRect = prevRects.get(agent.agentId);
       if (!prevRect) continue;
@@ -89,7 +121,6 @@ export default function LeaderboardGrid({ agents, tickSeq }: LeaderboardGridProp
 
     if (movedCards.length === 0) return;
 
-    // Force single layout reflow before playing FLIP overtake transitions
     void container.offsetHeight;
 
     const rafId = window.requestAnimationFrame(() => {
@@ -110,7 +141,7 @@ export default function LeaderboardGrid({ agents, tickSeq }: LeaderboardGridProp
     });
 
     return () => window.cancelAnimationFrame(rafId);
-  }, [agents, tickSeq]);
+  }, [agents, tickSeq, safePageIndex, topTenAgents, visibleFieldAgents]);
 
   return (
     <section
@@ -119,14 +150,66 @@ export default function LeaderboardGrid({ agents, tickSeq }: LeaderboardGridProp
       aria-label="Live Agent Performance Leaderboard"
     >
       <div className="leaderboard-split">
-        {/* Left Column: Ranks #11 - #50 (4x10 Grid) */}
+        {/* Left Column: Auto-Sliding 2x10 Live Field Pages (#11-#30, #31-#50) */}
         <div className="board-panel board-panel--field">
           <div className="board-panel__header">
-            <span className="board-panel__title">Live Field · Ranks #11–#{agents.length}</span>
-            <span className="board-panel__badge">{fieldAgents.length} Agents</span>
+            <div className="board-panel__title-group">
+              <span className="board-panel__title">
+                Live Field · Ranks #{rangeStartRank}–#{rangeEndRank}
+              </span>
+              <span className="board-panel__badge">
+                Page {safePageIndex + 1}/{totalPages}
+              </span>
+            </div>
+
+            {totalPages > 1 && (
+              <div className="page-controls" aria-label="Live Field page controls">
+                <div className="page-pills" role="tablist" aria-label="Field pages">
+                  {Array.from({ length: totalPages }, (_, idx) => {
+                    const start = 11 + idx * FIELD_PAGE_SIZE;
+                    const end = Math.min(agents.length, start + FIELD_PAGE_SIZE - 1);
+                    const isActive = idx === safePageIndex;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        className={`page-pill${isActive ? ' page-pill--active' : ''}`}
+                        onClick={() => setPageIndex(idx)}
+                      >
+                        #{start}–#{end}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  className={`auto-slide-btn${autoSlide ? ' auto-slide-btn--active' : ''}`}
+                  onClick={() => setAutoSlide((v) => !v)}
+                  title={autoSlide ? 'Pause auto-slide' : 'Resume auto-slide'}
+                >
+                  <span className="auto-slide-btn__dot" aria-hidden="true" />
+                  <span>{autoSlide ? 'Auto 8s' : 'Paused'}</span>
+                </button>
+              </div>
+            )}
           </div>
-          <div className="field-grid" role="list" aria-label="Agents ranked 11 through 50">
-            {fieldAgents.map((agent) => (
+
+          {totalPages > 1 && autoSlide && (
+            <div className="auto-slide-track" aria-hidden="true">
+              <div key={`progress-${safePageIndex}`} className="auto-slide-track__fill" />
+            </div>
+          )}
+
+          <div
+            key={`field-page-${safePageIndex}`}
+            className="field-grid field-grid--slide"
+            role="list"
+            aria-label={`Agents ranked ${rangeStartRank} through ${rangeEndRank}`}
+          >
+            {visibleFieldAgents.map((agent) => (
               <AgentCard
                 key={agent.agentId}
                 agent={agent}
@@ -138,7 +221,7 @@ export default function LeaderboardGrid({ agents, tickSeq }: LeaderboardGridProp
           </div>
         </div>
 
-        {/* Right Column: Top 10 Race Podium (#01 - #10) */}
+        {/* Right Column: Top 10 Race Podium (#01 - #10, always pinned) */}
         <aside className="board-panel board-panel--top10" aria-label="Top 10 Agents">
           <div className="board-panel__header">
             <span className="board-panel__title board-panel__title--top10">

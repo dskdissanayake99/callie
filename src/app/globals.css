@@ -905,12 +905,20 @@ body {
   flex-shrink: 0;
 }
 
+.board-panel__title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .board-panel__title {
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .board-panel__title--top10 {
@@ -928,6 +936,7 @@ body {
   background: rgba(30, 41, 59, 0.8);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .board-panel__badge--top10 {
@@ -936,13 +945,108 @@ body {
   color: var(--emerald-bright);
 }
 
+.page-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.page-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.page-pill {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 650;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.page-pill:hover {
+  color: var(--text-primary);
+}
+
+.page-pill--active {
+  background: rgba(37, 99, 235, 0.28);
+  color: var(--brand-electric);
+  box-shadow: inset 0 0 0 1px var(--brand-electric-border);
+}
+
+.auto-slide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-inset);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.auto-slide-btn--active {
+  border-color: var(--brand-electric-border);
+  color: var(--brand-electric);
+}
+
+.auto-slide-btn__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+.auto-slide-btn--active .auto-slide-btn__dot {
+  background: var(--brand-electric);
+  box-shadow: 0 0 6px var(--brand-electric);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.auto-slide-track {
+  position: relative;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.12);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.auto-slide-track__fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--brand-blue), var(--brand-electric), var(--emerald-solid));
+  transform-origin: left center;
+  animation: slide-countdown 8000ms linear forwards;
+}
+
 .field-grid {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(20, minmax(0, 1fr));
-  gap: 4px 10px;
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: 7px 10px;
   min-height: 0;
+}
+
+.field-grid--slide {
+  animation: field-page-enter 380ms var(--ease-smooth);
 }
 
 .top10-list {
@@ -954,50 +1058,8 @@ body {
   min-height: 0;
 }
 
-/* Compact single-row horizontal card for 2x20 Live Field (#11-#50) */
 .agent-card--field {
-  padding: 3px 10px 5px;
-  gap: 8px;
-  border-radius: 8px;
-}
-
-.agent-card--field .agent-card__main {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.agent-card--field .agent-card__top {
-  flex: 1;
-  min-width: 0;
-  gap: 6px;
-}
-
-.agent-card--field .agent-name {
-  font-size: 0.84rem;
-}
-
-.agent-card--field .agent-card__bottom {
-  flex-shrink: 0;
-  gap: 6px;
-}
-
-.agent-card--field .call-badge {
-  flex-direction: row;
-  gap: 5px;
-  min-width: 74px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 6px;
-}
-
-.agent-card--field .call-badge__count {
-  font-size: 0.96rem;
-}
-
-.agent-card--field .call-badge__label {
-  font-size: 0.54rem;
+  padding: 7px 12px 9px;
 }
 
 .agent-card--top10 {
@@ -1099,75 +1161,37 @@ body {
   }
 
   .field-grid {
-    gap: 3px 8px;
+    gap: 5px 8px;
   }
 
   .top10-list {
-    gap: 4px;
+    gap: 5px;
   }
 
-  .agent-card--field {
-    padding: 1px 9px 3px;
-    gap: 6px;
-  }
-
-  .agent-card--field .agent-rank {
-    font-size: 0.72rem;
-    min-width: 24px;
-  }
-
-  .agent-card--field .rank-move {
-    height: 16px;
-    font-size: 0.62rem;
-    min-width: 24px;
-  }
-
-  .agent-card--field .agent-name {
-    font-size: 0.78rem;
-  }
-
-  .agent-card--field .status-badge {
-    padding: 1px 6px;
-    font-size: 0.64rem;
-  }
-
-  .agent-card--field .agent-id {
-    font-size: 0.6rem;
-  }
-
-  .agent-card--field .call-badge {
-    height: 22px;
-    min-width: 66px;
-    padding: 0 6px;
-  }
-
-  .agent-card--field .call-badge__count {
-    font-size: 0.86rem;
-  }
-
-  .agent-card--field .call-badge__label {
-    font-size: 0.5rem;
-  }
-
+  .agent-card--field,
   .agent-card--top10 {
-    padding: 4px 11px 6px;
+    padding: 4px 10px 6px;
   }
 
+  .agent-card--field .agent-card__main,
   .agent-card--top10 .agent-card__main {
-    gap: 2px;
+    gap: 3px;
   }
 
+  .agent-card--field .agent-name,
   .agent-card--top10 .agent-name {
-    font-size: 0.86rem;
+    font-size: 0.84rem;
   }
 
+  .agent-card--field .call-badge,
   .agent-card--top10 .call-badge {
     height: 36px;
     min-width: 58px;
   }
 
+  .agent-card--field .call-badge__count,
   .agent-card--top10 .call-badge__count {
-    font-size: 1.08rem;
+    font-size: 1.06rem;
   }
 }
 
@@ -1199,31 +1223,36 @@ body {
   }
 
   .field-grid {
-    gap: 2px 8px;
+    gap: 3px 8px;
   }
 
   .top10-list {
     gap: 3px;
   }
 
-  .agent-card--field .call-badge {
-    height: 20px;
-    min-width: 60px;
-  }
-
-  .agent-card--field .call-badge__count {
-    font-size: 0.8rem;
-  }
-
+  .agent-card--field,
   .agent-card--top10 {
-    padding: 3px 10px 4px;
+    padding: 3px 9px 4px;
   }
 
+  .agent-card--field .agent-card__main,
+  .agent-card--top10 .agent-card__main {
+    gap: 1px;
+  }
+
+  .agent-card--field .status-badge,
+  .agent-card--top10 .status-badge {
+    padding: 1px 6px;
+    font-size: 0.62rem;
+  }
+
+  .agent-card--field .call-badge,
   .agent-card--top10 .call-badge {
     height: 32px;
     min-width: 54px;
   }
 
+  .agent-card--field .call-badge__count,
   .agent-card--top10 .call-badge__count {
     font-size: 0.98rem;
   }
@@ -1231,7 +1260,7 @@ body {
 
 @media (max-width: 1600px) and (min-width: 1024px) {
   .leaderboard-split {
-    grid-template-columns: minmax(0, 2.15fr) minmax(300px, 1fr);
+    grid-template-columns: minmax(0, 2.05fr) minmax(300px, 1fr);
     gap: 10px;
   }
   .legend-items {
@@ -1239,9 +1268,6 @@ body {
   }
   .legend-item {
     font-size: 0.68rem;
-  }
-  .agent-card--field .agent-id {
-    display: none;
   }
 }
 
@@ -1266,13 +1292,12 @@ body {
     grid-template-rows: auto;
     gap: 8px;
   }
-  .agent-card--field { min-height: 44px; }
+  .agent-card--field,
   .agent-card--top10 { min-height: 70px; }
 }
 
 @media (max-width: 960px) {
   .field-grid { grid-template-columns: 1fr; }
-  .agent-card--field .agent-id { display: inline; }
   .legend-bar { flex-direction: column; align-items: flex-start; padding: 10px 14px; }
 }
 
@@ -1285,19 +1310,9 @@ body {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .kpi-card { padding: 10px 12px; }
   .kpi-card__value { font-size: 1.4rem; }
+  .board-panel__header { flex-wrap: wrap; }
   .top10-list,
   .field-grid { grid-template-columns: 1fr; gap: 8px; }
-  .agent-card--field .agent-card__main {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-  }
-  .agent-card--field .call-badge {
-    flex-direction: column;
-    min-width: 60px;
-    height: 42px;
-    gap: 0;
-  }
   .legend-items { gap: 10px 14px; }
 }
 
@@ -1343,11 +1358,30 @@ body {
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+@keyframes field-page-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-countdown {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .connection-pill--live .connection-dot,
+  .auto-slide-btn--active .auto-slide-btn__dot,
   .agent-card--pulse-up,
   .agent-card--milestone,
-  .call-delta {
+  .call-delta,
+  .field-grid--slide,
+  .auto-slide-track__fill {
     animation: none;
   }
   .agent-card,
