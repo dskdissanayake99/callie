@@ -1,0 +1,2 @@
+# Optional dependency for Phase 02 iHub Excel workbook ingestion
+openpyxl>=3.1.2

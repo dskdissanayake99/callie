@@ -1,0 +1,10 @@
+# Dependencies & Next.js build outputs
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Environment & local Python cache
+.env*.local
+backend/__pycache__/
+*.pyc
