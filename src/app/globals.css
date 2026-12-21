@@ -870,13 +870,103 @@ body {
   min-height: 0;
 }
 
-.leaderboard-grid {
+.leaderboard-split {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(10, minmax(0, 1fr));
-  gap: 8px 10px;
+  grid-template-columns: minmax(0, 2.35fr) minmax(360px, 1fr);
+  gap: 14px;
   min-height: 0;
+}
+
+.board-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px 10px;
+  border-radius: var(--radius-lg);
+  background: rgba(9, 17, 34, 0.76);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+  min-height: 0;
+}
+
+.board-panel--top10 {
+  background: linear-gradient(180deg, rgba(16, 30, 58, 0.92) 0%, rgba(9, 17, 34, 0.92) 100%);
+  border-color: rgba(56, 189, 248, 0.28);
+  box-shadow: 0 0 28px rgba(37, 99, 235, 0.12);
+}
+
+.board-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.board-panel__title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-muted);
+}
+
+.board-panel__title--top10 {
+  color: var(--brand-electric);
+}
+
+.board-panel__badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.board-panel__badge--top10 {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: var(--emerald-border);
+  color: var(--emerald-bright);
+}
+
+.field-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: 7px 8px;
+  min-height: 0;
+}
+
+.top10-list {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: 7px;
+  min-height: 0;
+}
+
+.agent-card--top10 {
+  padding: 7px 13px 9px;
+  background: #101d36;
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+.agent-card--top10 .agent-name {
+  font-size: 0.96rem;
+}
+
+.agent-card--top10 .agent-rank {
+  font-size: 0.84rem;
+  color: var(--brand-electric);
 }
 
 @media (min-width: 1280px) and (min-height: 760px) {
@@ -897,15 +987,21 @@ body {
   .dashboard-main { gap: 8px; padding: 8px 18px 10px; }
   .kpi-card { padding: 8px 12px; }
   .kpi-card__value { font-size: 1.45rem; }
-  .agent-card { padding: 5px 9px 7px; }
-  .agent-name { font-size: 0.82rem; }
-  .call-badge { min-width: 56px; height: 38px; }
-  .call-badge__count { font-size: 1.08rem; }
+  .leaderboard-split {
+    grid-template-columns: minmax(0, 2.15fr) minmax(300px, 1fr);
+    gap: 10px;
+  }
+  .board-panel { padding: 6px 8px 8px; }
+  .agent-card { padding: 5px 8px 7px; gap: 6px; }
+  .agent-name { font-size: 0.8rem; }
+  .call-badge { min-width: 54px; height: 38px; }
+  .call-badge__count { font-size: 1.06rem; }
 }
 
 @media (max-height: 759px) {
-  .leaderboard-grid {
-    grid-template-rows: repeat(10, minmax(66px, auto));
+  .field-grid,
+  .top10-list {
+    grid-template-rows: repeat(10, minmax(64px, auto));
   }
 }
 
@@ -913,7 +1009,19 @@ body {
   .dashboard-header { padding: 12px 18px; flex-wrap: wrap; }
   .dashboard-main { padding: 14px 18px 24px; gap: 14px; }
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .leaderboard-grid {
+  .leaderboard-split {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .board-panel--top10 {
+    order: -1;
+  }
+  .top10-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 10px;
+  }
+  .field-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: auto;
     gap: 10px;
@@ -922,7 +1030,7 @@ body {
 }
 
 @media (max-width: 960px) {
-  .leaderboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .legend-bar { flex-direction: column; align-items: flex-start; padding: 10px 14px; }
 }
 
@@ -935,7 +1043,8 @@ body {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .kpi-card { padding: 10px 12px; }
   .kpi-card__value { font-size: 1.4rem; }
-  .leaderboard-grid { grid-template-columns: 1fr; gap: 8px; }
+  .top10-list,
+  .field-grid { grid-template-columns: 1fr; gap: 8px; }
   .legend-items { gap: 10px 14px; }
 }
 

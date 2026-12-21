@@ -6,13 +6,20 @@ import type { RankedAgent } from '@/lib/types';
 interface AgentCardProps {
   agent: RankedAgent;
   tickSeq: number;
+  variant?: 'top10' | 'field';
   cardRef: (el: HTMLElement | null) => void;
 }
 
-export default function AgentCard({ agent, tickSeq, cardRef }: AgentCardProps) {
+export default function AgentCard({
+  agent,
+  tickSeq,
+  variant = 'field',
+  cardRef,
+}: AgentCardProps) {
   const progressPct = Math.min(100, Math.round((agent.callCount / TARGET_CALL_COUNT) * 100));
 
   const classes = ['agent-card'];
+  if (variant === 'top10') classes.push('agent-card--top10');
   if (agent.rank <= 3) classes.push('agent-card--top3');
   if (agent.targetMet) classes.push('agent-card--target-met');
   if (agent.statusMeta.isDimmed) classes.push('agent-card--dimmed');
